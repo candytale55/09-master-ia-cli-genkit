@@ -53,3 +53,7 @@ notes.md
 
 # Genkit files
 .genkit/
+
+# helper functions
+conc.py
+project_context.txt

@@ -6,11 +6,11 @@ An AI-powered interactive command-line interface that answers questions by combi
 
 ## Features
 
-- 🔍 **Real-time Web Search**: Uses Tavily API to search current information from the web
-- 🤖 **AI-Powered Responses**: Leverages Google's Gemini AI to synthesize search results into comprehensive answers
-- 💬 **Interactive CLI**: User-friendly command-line interface with spinners and colored output
-- 📚 **Source Citations**: Automatically includes URLs and sources in responses
-- 💾 **Chat History**: Maintains conversation history during the session
+- **Real-time Web Search**: Uses Tavily API to search current information from the web
+- **AI-Powered Responses**: Leverages Google's Gemini AI to synthesize search results into comprehensive answers
+- **Interactive CLI**: User-friendly command-line interface with spinners and colored output
+- **Source Citations**: Automatically includes URLs and sources in responses
+- **Chat History**: Maintains conversation history during the session
 
 
 

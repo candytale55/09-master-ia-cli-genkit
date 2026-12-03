@@ -6,7 +6,7 @@
  * - createChatAgent: Creates a chat agent with search tool and prompt configuration
  */
 
-import { z } from 'zod';          // Schema validation
+import { z } from 'genkit/beta'; // Schema validation compatible with Genkit
 import { searchWeb } from './search.js';
 
 /**
@@ -33,7 +33,7 @@ export function createSearchTool(ai, client) {
                 return `[${index + 1}] ${result.title}\nURL: ${result.url}\nContent: ${result.content}\n`;
             }).join('\n');
 
-        return `Search results for "${input.query}":`;
+        return `Search results for "${input.query}":\n\n${formattedResults}`;
     });
 }
 
@@ -48,20 +48,13 @@ export function createChatAgent(ai, client, model) {
     // Define the search tool for the agent
     const searchTool = createSearchTool(ai, client);
 
-    // Define prompt with instructions for the AI and attach the search tool
-    const searchPrompt = ai.definePrompt({
-        name: 'searchPrompt',
+    // Define a stateful agent with instructions and the search tool
+    const searchAgent = ai.defineAgent({
+        name: 'searchAgent',
         description: 'Prompt that searches the web to answer user queries based on current information.',
         model: model,
-        input: {
-            schema: z.object({
-                query: z.string().describe('The user query to be answered using web search results.'),
-            }),
-        },
         tools: [searchTool],  // Attach searchWeb tool so AI can call it
-        prompt: `You are a helpful AI assistant that provides comprehensive and accurate answers based on search results.
-        
-        User Query: {{query}}
+        system: `You are a helpful AI assistant that provides comprehensive and accurate answers based on search results.
         
         Instructions:
             1. Provide a comprehensive answer to the user's query based on the search results above
@@ -71,9 +64,7 @@ export function createChatAgent(ai, client, model) {
             5. Keep the answer clear and well-structured
             6. Use narkdown formatting for better readability.
             7. Please use the tool searchWeb always when you need to look up current information
-            8. Add a section at the end titled "Sources" listing the URLs of the references used
-        
-        Answer:`
+            8. Add a section at the end titled "Sources" listing the URLs of the references used`
     });
-    return ai.chat(searchPrompt);
+    return searchAgent.chat();
 }
