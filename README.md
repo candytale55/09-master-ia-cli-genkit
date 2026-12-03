@@ -1,58 +1,97 @@
-# MyPerplexity CLI
+# MyPerplexity CLI — Web Search AI Agent
 
-An AI-powered interactive command-line interface that answers questions by combining real-time web search with advanced AI reasoning. Built with [Genkit](https://genkit.dev/) and [Tavily](https://tavily.com/) APIs.
+An interactive, single-agent research assistant built with Google Genkit, Gemini 2.5 Flash-Lite, and Tavily. It combines LLM-driven tool calling, live web retrieval, and multi-turn conversations to generate answers informed by external sources.
 
-> **Learning Project**: Developed as part of [Big School's Master de desarrollo con IA](https://thebigschool.com/master-desarrollo-con-ia/) program.
+Developed as part of [BIG School's Master's in AI Development](https://thebigschool.com/master-desarrollo-con-ia/).
 
 ## Features
 
-- **Real-time Web Search**: Uses Tavily API to search current information from the web
-- **AI-Powered Responses**: Leverages Google's Gemini AI to synthesize search results into comprehensive answers
-- **Interactive CLI**: User-friendly command-line interface with spinners and colored output
-- **Source Citations**: Automatically includes URLs and sources in responses
-- **Chat History**: Maintains conversation history during the session
+- **Agentic tool calling:** Gemini can invoke a custom Genkit web search tool when external information is needed.
+- **Web retrieval:** Tavily retrieves web content using advanced search depth.
+- **Source-grounded generation:** Retrieved titles, URLs, and content are passed back to the model as context. The system prompt requests numbered citations, source URLs, and acknowledgment of insufficient evidence.
+- **Conversational context:** Genkit chat maintains conversation history within the active session.
+- **Observability:** Genkit Developer UI supports inspection of model interactions, tool calls, and execution traces.
+- **Interactive CLI:** Asynchronous input handling, progress indicators, API key validation, and error reporting.
 
+## Agent Architecture
 
+```mermaid
+flowchart TD
+    U[User] --> CLI["CLI · index.js"]
+    CLI --> A["Genkit chat agent · agent.js"]
+    A --> L["Gemini 2.5 Flash-Lite"]
+    L --> D{Web search needed?}
+    D -->|Yes| T["searchWeb tool · Zod schema"]
+    T --> S["Tavily API wrapper · search.js"]
+    S --> W[Tavily Search API]
+    W --> S
+    S --> T
+    T -->|Formatted sources| L
+    D -->|No| R[Generated response]
+    R --> CLI
+    A <--> H[Session chat history]
+```
 
-## Prerequisites
+The model determines when to call the search tool. Genkit handles the tool-call execution and returns the formatted retrieval results to the model for response synthesis.
 
-- Node.js v18+
-- API Keys:
-  - [Google API Key](https://aistudio.google.com/app/apikey) for Gemini AI
-  - [Tavily API Key](https://tavily.com/) for web search
+The tool accepts a schema-defined `query` string and returns a formatted string containing numbered search results.
 
-## Installation
+## Quickstart
 
-1. **Clone the repository**
+### Prerequisites
+
+- Node.js LTS and npm.
+- [Google AI Studio API key](https://aistudio.google.com/app/apikey)
+- [Tavily API key](https://tavily.com/)
+
+### Installation
+
+1. **Clone the repository and enter the project directory**
+
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/candytale55/09-master-ia-cli-genkit.git
    cd 09-master-ia-cli-genkit
    ```
 
-2. **Install dependencies**
+2. **Install the project dependencies**
+
    ```bash
    npm install
    ```
 
-3. **Set up environment variables**
+3. **Create the environment file**
+
+   macOS, Linux, or Git Bash:
+
    ```bash
    cp .env.example .env
    ```
-   
-   Then edit `.env` and add your API keys:
+
+   Windows PowerShell:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+4. **Add your API keys to `.env`**
+
    ```
    TAVILY_API_KEY=your_tavily_key_here
    GOOGLE_API_KEY=your_google_api_key_here
    ```
 
+   Never commit `.env`; it is already excluded by `.gitignore`.
+
 ## Usage
 
-### Interactive Mode (CLI)
+### Run the CLI
+
 ```bash
 npm start
 ```
 
-This launches the interactive CLI where you can ask questions:
+This starts the interactive CLI. Ask questions at the prompt:
+
 ```
 💬 Ask a question (or type "exit" to quit): What is the capital of France?
 
@@ -69,16 +108,21 @@ Sources:
 ```
 
 ### Development Mode (Genkit UI)
+
+The development command uses the Genkit CLI. Install it globally once:
+
+```bash
+npm install --global genkit-cli@1.44.0
+```
+
+Then start the application and Genkit Developer UI:
+
 ```bash
 npm run dev
 ```
 
-This also runs the interactive CLI **and** starts the Genkit Developer UI on `http://localhost:4000` for development and debugging.
-
-
-**To access the UI:**
-1. Click on the `http://localhost:4000` link in the terminal, or
-2. Open your browser and navigate to `http://localhost:4000`
+This runs the interactive CLI and starts the Genkit Developer UI, usually at
+`http://localhost:4000`.
 
 The Genkit UI allows you to:
 - Test flows and prompts interactively
@@ -86,74 +130,51 @@ The Genkit UI allows you to:
 - Debug tool calls and API responses
 - Monitor performance metrics
 
+Example prompts to try in the same session:
 
-## Screenshot
+- What are the latest developments in AI agent frameworks?
+- Which of those frameworks supports tool calling?
+- Can you compare their main features and cite your sources?
 
-![MyPerplexity CLI Demo](./docs/shots/scsh-01-ask-a-question.JPG)
-
-*Interactive CLI in action - Ask questions and get AI-powered answers with web sources*
-
-
-## Project Structure
-
-```
-09-master-ia-cli-genkit/
-├── index.js              # Main entry point - CLI setup and interaction loop
-├── src/
-│   ├── agent.js         # Chat agent with search tool configuration
-│   └── search.js        # Tavily web search wrapper
-├── .env.example         # Environment variables template
-└── README.md            # This file
-```
-
-## How It Works
-
-1. **User Input**: User enters a question in the CLI
-2. **Search**: The chat agent uses Tavily's `searchWeb` tool to find current information
-3. **AI Processing**: Google Gemini AI synthesizes search results with its knowledge
-4. **Response**: A comprehensive answer is formatted with citations and sources
-5. **History**: The exchange is stored in the chat session history
-
-### Architecture
-
-- **index.js**: Manages the CLI interface using Node.js `readline` module
-- **agent.js**: Defines the Genkit agent with the search tool and AI prompt
-- **search.js**: Wraps the Tavily API with proper configuration options
+Type `exit` or `quit`, or press `Ctrl+C` to end the session.
 
 ## Tech Stack
 
-| Technology | Purpose |
-|-----------|---------|
-| [Genkit](https://genkit.dev/) | AI framework for building agentic apps |
-| [Google Gemini AI](https://ai.google.dev/) | Language model for reasoning |
-| [Tavily API](https://tavily.com/) | Real-time web search |
-| [Zod](https://zod.dev/) | TypeScript-first schema validation |
-| [Chalk](https://github.com/chalk/chalk) | Terminal string styling |
-| [Ora](https://github.com/sindresorhus/ora) | Elegant terminal spinners |
-| [dotenv](https://github.com/motdotla/dotenv) | Environment variable management |
-| [Readline](https://nodejs.org/api/readline.html) | CLI input/output (Node.js built-in) |
+| Technology | Role |
+| --- | --- |
+| JavaScript (ES modules), Node.js | Application runtime and CLI |
+| Genkit 1.44.0 (`genkit/beta`) | Agent orchestration and chat sessions |
+| Gemini 2.5 Flash-Lite | LLM and tool calling |
+| `@genkit-ai/google-genai` 1.44.0 | Google AI integration |
+| `@tavily/core` 0.7.1 | Live web retrieval |
+| Zod (Genkit export) | Tool input and output schemas |
+| dotenv, Chalk, Ora, readline | Configuration and terminal interaction |
+
+Package versions reflect the supplied dependency lockfile.
+
+## Project Structure
+
+```text
+.
+├── index.js           # CLI entry point and client initialization
+├── src/
+│   ├── agent.js       # Agent, system prompt, and tool definition
+│   └── search.js      # Tavily search wrapper
+├── .env.example       # Environment variable template
+├── .gitignore
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
+## Current Scope
+
+This is a local, single-agent prototype using web retrieval rather than a persistent vector database. Conversation history is session-scoped. Citations are generated by the model and are not independently validated. Automated tests and formal evaluation metrics are not yet implemented.
 
 ## References
 
-### Framework & AI APIs
-- [Genkit Documentation](https://genkit.dev/docs/get-started/)
-  - [Chat & Streaming](https://genkit.dev/docs/chat/)
-  - [Tool Calling](https://genkit.dev/docs/tool-calling/)
-- [Google AI Studio](https://aistudio.google.com/app/apikey)
-- [Tavily API](https://www.tavily.com/about)
-
-### Dependencies
-- [@tavily/core](https://www.npmjs.com/package/@tavily/core) - Tavily web search client
-- [Chalk](https://www.npmjs.com/package/chalk) - Terminal styling
-- [Ora](https://www.npmjs.com/package/ora) - Progress spinners
-- [dotenv](https://www.npmjs.com/package/dotenv) - Environment variables
-- [Zod](https://www.npmjs.com/package/zod) - Schema validation
-
-### Node.js APIs
-- [Readline Module](https://nodejs.org/api/readline.html) - Interactive CLI
-
-## Learning Project
-
-This project was developed as part of the [**Master de Desarrollo con IA**](https://thebigschool.com/master-desarrollo-con-ia/) by [Big School](https://thebigschool.com/), a comprehensive program covering AI development with modern tools and frameworks.
-
-**Completion Date**: February 9, 2026
+- [Genkit documentation](https://genkit.dev/docs/get-started/)
+- [Genkit tool calling](https://genkit.dev/docs/tool-calling/)
+- [Genkit chat](https://genkit.dev/docs/chat/)
+- [Google Gemini API](https://ai.google.dev/)
+- [Tavily JavaScript SDK](https://www.npmjs.com/package/@tavily/core)
