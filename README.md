@@ -13,6 +13,19 @@ Developed as part of [BIG School's Master's in AI Development](https://thebigsch
 - **Observability:** Genkit Developer UI supports inspection of model interactions, tool calls, and execution traces.
 - **Interactive CLI:** Asynchronous input handling, progress indicators, API key validation, and error reporting.
 
+## Screenshots
+
+![CLI Screenshot](./docs/shots/01-ask-a-question.png)
+
+#### Answer received in the CLI with references
+
+![Genkit UI Screenshot](./docs/shots/02-answers.png)
+
+#### Sources to back-up the answer
+
+![Genkit UI Screenshot](./docs/shots/03-sources.png)
+
+
 ## Agent Architecture
 
 ```mermaid
