@@ -1,33 +1,32 @@
 /**
- * Myperplexity CLI - An AI-powered interactive CLI that answers questions using web search
+ * MyPerplexity CLI - An AI-powered interactive CLI that answers questions using web search
  * 
- * This is the main entry point that:
  * 1. Initializes Tavily (search) and Genkit with Google AI (LLM) clients
  * 2. Creates a chat agent that combines search results with AI responses
  * 3. Runs an interactive readline loop to handle user queries
  */
 
 import dotenv from 'dotenv';
-import chalk from 'chalk';        // Terminal string styling
-import ora from 'ora';            // Elegant terminal spinner
-import { tavily } from '@tavily/core';          // Web search API
-import { genkit } from 'genkit/beta';           // Genkit AI framework
-import { googleAI } from '@genkit-ai/google-genai';  // Google AI plugin
-import readline from 'readline';  // Node.js built-in for CLI input
+import chalk from 'chalk';        
+import ora from 'ora'; 
+import { tavily } from '@tavily/core';
+import { genkit } from 'genkit/beta'; 
+import { googleAI } from '@genkit-ai/google-genai'; 
+import readline from 'readline';
 import { createChatAgent } from './src/agent.js';
 
-// Load environment variables from .env file
 dotenv.config();
 
 
-
 /**
- * Main function that launches the interactive CLI
+ * Launches the interactive CLI
  * Sets up the AI agent and handles the question-answer loop
  */
+
 async function startInteractive() {
     try {
-        // Validate required API keys
+
+        // Validate API keys
         const TavilyApiKey = process.env.TAVILY_API_KEY;
         if (!TavilyApiKey) {
             throw new Error('TAVILY_API_KEY is not set in the environment variables.');
@@ -37,18 +36,18 @@ async function startInteractive() {
             throw new Error('GOOGLE_API_KEY is not set in the environment variables.');
         }
 
-        // Initialize Tavily client for web search
+        // Initialize Tavily client
         const client = tavily({ apiKey: TavilyApiKey });
 
         // Initialize Genkit with Google AI plugin
-        const ai = genkit({ //ai as it appears in Genkit documentation
+        const ai = genkit({ 
             plugins: [googleAI({ apiKey: GeminiApiKey })],
         });
 
-        // Create chat agent that combines search + AI reasoning
-        const chat = createChatAgent(ai, client, googleAI.model('gemini-2.5-flash-lite'));
+        // Create chat agent
+        const chat = createChatAgent(ai, client, googleAI.model('gemini-3.5-flash-lite'));
 
-        // Set up readline interface for interactive CLI input/output
+        // Set up readline interface
         const rl = readline.createInterface({
             input: process.stdin,
             output: process.stdout,
@@ -57,7 +56,7 @@ async function startInteractive() {
         });
 
         console.log(chalk.cyan.bold('\n╔═══════════════════════════════════════════════════╗'));
-        console.log(chalk.cyan.bold('║   Welcome to Myperplexity CLI - Interactive Mode  ║'));
+        console.log(chalk.cyan.bold('║   Welcome to MyPerplexity CLI - Interactive Mode  ║'));
         console.log(chalk.cyan.bold('╚═══════════════════════════════════════════════════╝'));
         console.log(chalk.gray('Type your questions an get AI-powdered answers with sources'));
         console.log(chalk.gray('Chat history is maintained during this session.'));
@@ -65,7 +64,7 @@ async function startInteractive() {
 
         rl.prompt();
 
-        // Event handler for each line of user input
+        // Event handler for user input
         rl.on('line', async (line) => {
             const query = line.trim();
 
@@ -82,14 +81,15 @@ async function startInteractive() {
                 return;
             }
 
-            // Pause input while processing the query
+            // Pause input while processing query
             rl.pause();
 
             let spinner;
             try {
                 spinner = ora('🧁 Thinking...').start();
 
-                // Send query to chat agent (handles search + AI response)
+
+                // Send query to chat agent 
                 const { text } = await chat.send(query);
 
                 spinner.succeed('✅ Answer Received!\n');
@@ -110,7 +110,7 @@ async function startInteractive() {
     } catch (error) {
         console.error(chalk.red('\n❌ Error:'), error.message);
 
-        // Provide helpful hints for common errors
+        // Provide hints for common errors
         if (error.message.includes('TAVILY_API_KEY')) {
             console.log(chalk.yellow('\n💡 Tip: Make sure to set your TAVILY_API_KEY in the .env file'));
         }

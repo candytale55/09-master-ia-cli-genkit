@@ -39,21 +39,23 @@ export function createSearchTool(ai, client) {
 
 /**
  * Creates a chat agent with web search capabilities
- * @param {Object} ai - Genkit instance
- * @param {Object} client - Tavily client
- * @param {Object} model - Google AI model to use (e.g., gemini-2.5-flash-lite)
- * @returns {Object} Chat session with send() method
+ * @param {Object} ai       - Genkit instance
+ * @param {Object} client   - Tavily client
+ * @param {Object} model    - Google AI model
+ * 
+ * @returns {Object}        - Chat session with send() method
  */
+
 export function createChatAgent(ai, client, model) {
-    // Define the search tool for the agent
+    
     const searchTool = createSearchTool(ai, client);
 
-    // Define a stateful agent with instructions and the search tool
+    // Agent with instructions and the search tool
     const searchAgent = ai.defineAgent({
         name: 'searchAgent',
         description: 'Prompt that searches the web to answer user queries based on current information.',
         model: model,
-        tools: [searchTool],  // Attach searchWeb tool so AI can call it
+        tools: [searchTool],  
         system: `You are a helpful AI assistant that provides comprehensive and accurate answers based on search results.
         
         Instructions:
